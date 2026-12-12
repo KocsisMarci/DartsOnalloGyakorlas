@@ -1,6 +1,7 @@
 ﻿using System.Net.Http;
 using System.Net.Http.Json;
 using System.Printing;
+using System.Security.Policy;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -58,19 +59,41 @@ namespace DartsOnalloGyakorlas
             jatekosok = await client.GetFromJsonAsync<List<Jatekos>>(baseUrl);
 
             dataGrid.ItemsSource = jatekosok;
+            dataGrid.Items.Refresh(); //Végülis ez nem feltétlenül muszáj.
         }
 
-        private void hozzaadas(object sender, RoutedEventArgs e) { 
-       
+        private async void hozzaadas(object sender, RoutedEventArgs e) {
+            Jatekos uj = new Jatekos(-1, "Luke Littler", "2007-01-21",2, "https://hu.wikipedia.org/wiki/Luke_Littler", "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQT68eLP9mhDpoms3-1yHqWCTt0HSVh7tsRWi0fN_kEX1ICtoC4U8GFu-g7SdfTPMQfQOTAePls6uQ1Ua-gQf8ZnJKzfOUS0HsJwF9hD5SF&s=10");
+
+            await client.PostAsJsonAsync<Jatekos>(baseUrl, uj);
+            betoltes(sender, e);
         }
 
 
-        private void modositas(object sender, RoutedEventArgs e) { 
-        
+        private async void modositas(object sender, RoutedEventArgs e) {
+            if (dataGrid.SelectedItem is Jatekos) {
+
+                Jatekos modositott = (Jatekos)dataGrid.SelectedItem;
+
+                modositott.world_ch_won = int.Parse(ujwchSzam.Text);
+
+                var t = await client.PutAsJsonAsync<Jatekos>(baseUrl + $"/{modositott.id}", modositott);
+
+                ujwchSzam.Text = "";
+                betoltes(sender, e);
+            }
         }
 
-        private void torles(object sender, RoutedEventArgs e) { 
-        
+        private async void torles(object sender, RoutedEventArgs e) {
+
+
+            if (dataGrid.SelectedItem is Jatekos) {
+                Jatekos torlendo = (Jatekos)dataGrid.SelectedItem;
+                var t = await client.DeleteAsync(baseUrl + $"/{torlendo.id}");
+
+                betoltes(sender, e);
+
+            }
         }
 
 
