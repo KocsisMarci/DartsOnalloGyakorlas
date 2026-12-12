@@ -13,6 +13,7 @@
         </Grid.ColumnDefinitions>
 
         <StackPanel Grid.Column="0">
+            <Button Margin="10" Content="Játékosok betöltése" Click="betoltes"></Button>
             <Image x:Name="kep" Margin="0 10 0 10" Width="200" Height="200"></Image>
 
             <Button Click="hozzaadas" Margin="10" Content="Egy játékos hozzáadása"></Button>
